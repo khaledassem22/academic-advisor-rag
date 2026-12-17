@@ -1,0 +1,30 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: academic_advisor
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # run once, on first start, in filename order
+      - ./db/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/02_auth_chat.sql:/docker-entrypoint-initdb.d/02_auth_chat.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d academic_advisor"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/academic_advisor
+    ports: ["8000:8000"]
+    volumes: ["./uploads:/app/uploads"]
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  pgdata:

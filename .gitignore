@@ -1,0 +1,49 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ML Models and cache
+model_cache/
+**/model_cache/
+
+# Node
+node_modules/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.bak
+
+# Local database and source documents
+backend/data/*.db
+backend/data/*.pdf
+
+# Uploaded user files
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Local data
+backend/data/

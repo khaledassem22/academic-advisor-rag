@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101114" />
+  <title>Academic Advisor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-left"></div><div class="ambient ambient-right"></div>
+  <main id="app" class="app-shell">
+    <!-- AUTH -->
+    <section id="authView" class="auth-view view hidden">
+      <div class="auth-card glass-panel">
+        <a class="brand auth-brand" href="#" aria-label="Academic Advisor home">
+          <img src="assets/original-logo-mark.jpg" alt="Original NexaAi emblem" class="brand-mark" />
+          <span>Academic <b>Advisor</b></span>
+        </a>
+        <div class="auth-heading">
+          <span class="eyebrow">YOUR ACADEMIC COMPANION</span>
+          <h1 id="authTitle">Welcome back<span>.</span></h1>
+          <p id="authSubtitle">Sign in to continue your academic journey.</p>
+        </div>
+        <div class="auth-tabs" role="tablist" aria-label="Account type">
+          <button class="auth-tab active" data-auth="student-login">Student login</button>
+          <button class="auth-tab" data-auth="register">Create account</button>
+          <button class="auth-tab" data-auth="admin-login">Admin</button>
+        </div>
+        <form id="authForm" class="auth-form">
+          <label id="nameField" class="field hidden">Full name<input name="name" autocomplete="name" placeholder="Your full name" /></label>
+          <label class="field">Email address<input name="email" type="email" autocomplete="email" placeholder="name@university.edu" required /></label>
+          <label class="field">Password<input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="6" /></label>
+          <label id="confirmField" class="field hidden">Confirm password<input name="confirmPassword" type="password" placeholder="Confirm your password" minlength="6" /></label>
+          <div id="authError" class="form-message" aria-live="polite"></div>
+          <button class="primary-btn full-btn" type="submit"><span id="authSubmitText">Sign in</span><span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="auth-note">Secure access for students and authorized administrators.</p>
+      </div>
+      <div class="auth-footer">ACADEMIC ADVISOR <span>•</span> POWERED BY KNOWLEDGE</div>
+    </section>
+
+    <!-- STUDENT APP -->
+    <section id="studentView" class="workspace view hidden">
+      <aside class="sidebar" id="studentSidebar">
+        <div class="sidebar-top">
+          <a class="brand" href="#"><img src="assets/original-logo-mark.jpg" alt="" class="brand-mark"/><span>Academic <b>Advisor</b></span></a>
+          <button class="icon-btn mobile-close" id="closeStudentSidebar" aria-label="Close menu">×</button>
+        </div>
+        <button class="new-chat-btn" id="newChatBtn"><span>＋</span> New Chat</button>
+        <nav class="side-nav" aria-label="Student navigation">
+          <button class="nav-item selected" data-student-nav="home"><span class="nav-icon">⌂</span> Home</button>
+          <button class="nav-item" data-student-nav="chat"><span class="nav-icon">⌕</span> Ask Advisor</button>
+          <button class="nav-item" data-student-nav="sources"><span class="nav-icon">▤</span> Academic Sources</button>
+        </nav>
+        <div class="sidebar-divider"></div>
+        <div class="recent-title">RECENT CONVERSATIONS</div>
+        <div class="recent-list" id="recentList"><p class="empty-recent">Your recent chats will appear here during this session.</p></div>
+        <div class="sidebar-bottom">
+          <button class="nav-item" data-student-nav="help"><span class="nav-icon">ⓘ</span> Help</button>
+          <button class="nav-item" data-student-nav="settings"><span class="nav-icon">⚙</span> Settings</button>
+          <button class="profile-row" id="profileButton"><span class="avatar">S</span><span class="profile-copy"><b id="studentNameSide">Student</b><small id="studentEmailSide">student@university.edu</small></span><span class="more">···</span></button>
+          <button class="logout-link" data-logout>↪ Sign out</button>
+        </div>
+      </aside>
+      <section class="main-panel">
+        <header class="topbar">
+          <button class="icon-btn mobile-menu" id="openStudentSidebar" aria-label="Open menu">☰</button>
+          <div class="topbar-context"><span class="status-dot"></span> Academic support, reimagined</div>
+          <div class="topbar-actions"><button class="icon-btn" title="Notifications">♧</button><div class="top-profile"><span class="avatar small-avatar">S</span><span id="studentNameTop">Student</span><span class="chevron">⌄</span></div></div>
+        </header>
+        <div class="chat-content" id="studentContent">
+          <div class="welcome-block" id="welcomeBlock">
+            <div class="hero-logo-wrap"><img src="assets/original-logo-mark.jpg" alt="Academic Advisor emblem" class="hero-logo" /></div>
+            <div class="eyebrow">YOUR UNIVERSITY, MADE CLEAR</div>
+            <h1>Got something on your <span>mind?</span> Let’s chat.</h1>
+            <p class="welcome-copy">Ask anything about your academic journey.<br/>Clear answers, grounded in your university documents.</p>
+            <div class="department-picker">
+              <span class="picker-label">CHOOSE YOUR DEPARTMENT</span>
+              <div class="department-options"><button class="department-card active" data-department="AI"><span class="department-symbol">✳</span><span><b>Artificial Intelligence</b><small>AI Department</small></span><span class="radio-dot"></span></button><button class="department-card" data-department="CS"><span class="department-symbol purple">⌘</span><span><b>Computer Science</b><small>CS Department</small></span><span class="radio-dot"></span></button></div>
+            </div>
+            <div class="suggestion-grid">
+              <button class="suggestion-card" data-prompt="What are the prerequisites for my courses?"><span class="suggestion-icon mint">▧</span><span>Course prerequisites</span><span class="card-arrow">↗</span></button>
+              <button class="suggestion-card" data-prompt="Explain the credit hour system."><span class="suggestion-icon violet">◈</span><span>Credit hours</span><span class="card-arrow">↗</span></button>
+              <button class="suggestion-card" data-prompt="What is the study plan for my department?"><span class="suggestion-icon amber">▤</span><span>Study plan</span><span class="card-arrow">↗</span></button>
+              <button class="suggestion-card" data-prompt="What are the academic regulations?"><span class="suggestion-icon rose">✧</span><span>Academic regulations</span><span class="card-arrow">↗</span></button>
+              <button class="suggestion-card" data-prompt="How many credit hours do I need to graduate?"><span class="suggestion-icon violet">◎</span><span>Graduation requirements</span><span class="card-arrow">↗</span></button>
+              <button class="suggestion-card" data-prompt="How does course registration work?"><span class="suggestion-icon mint">▦</span><span>Course registration</span><span class="card-arrow">↗</span></button>
+            </div>
+          </div>
+          <div id="messages" class="messages hidden" aria-live="polite"></div>
+          <form id="chatForm" class="composer">
+            <div class="composer-top"><span class="composer-spark">✧</span><textarea id="questionInput" rows="1" placeholder="Ask your academic advisor anything..." aria-label="Your academic question"></textarea></div>
+            <div class="composer-bottom"><div class="composer-hint"><span class="mini-shield">◈</span> Answers grounded in academic documents</div><div class="composer-controls"><span class="department-pill" id="departmentPill">AI Department</span><button type="submit" class="send-btn" aria-label="Send question">➤</button></div></div>
+          </form>
+          <div class="disclaimer">Academic Advisor can make mistakes. Always verify important academic decisions with official university sources.</div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ADMIN APP -->
+    <section id="adminView" class="workspace view hidden">
+      <aside class="sidebar admin-sidebar">
+        <div class="sidebar-top"><a class="brand" href="#"><img src="assets/original-logo-mark.jpg" alt="" class="brand-mark"/><span>Academic <b>Advisor</b></span></a></div>
+        <div class="admin-label">ADMIN WORKSPACE</div>
+        <nav class="side-nav"><button class="nav-item selected" data-admin-nav="overview"><span class="nav-icon">▦</span> Overview</button><button class="nav-item" data-admin-nav="documents"><span class="nav-icon">▤</span> Documents</button></nav>
+        <div class="sidebar-bottom"><button class="nav-item" data-logout><span class="nav-icon">↪</span> Sign out</button><div class="admin-profile"><span class="avatar">A</span><span class="profile-copy"><b>Administrator</b><small>System manager</small></span></div></div>
+      </aside>
+      <section class="main-panel admin-main"><header class="topbar"><div class="topbar-context"><span class="status-dot"></span> Administration</div><div class="topbar-actions"><span class="admin-role">ADMINISTRATOR</span><button class="icon-btn" data-logout title="Sign out">↪</button></div></header>
+        <div class="admin-content" id="adminContent">
+          <div class="admin-heading"><div><div class="eyebrow">CONTROL CENTER</div><h1>Good day, <span>Admin.</span></h1><p>Manage the academic knowledge available to students.</p></div><button class="primary-btn" id="uploadTopBtn">＋ Upload documents</button></div>
+          <div class="stat-grid"><article class="stat-card"><span class="stat-icon mint">▤</span><small>DOCUMENTS</small><strong id="documentCount">0</strong><span class="stat-caption">Academic PDF files</span></article><article class="stat-card"><span class="stat-icon violet">AI</span><small>AI DEPARTMENT</small><strong id="aiCount">0</strong><span class="stat-caption">Assigned documents</span></article><article class="stat-card"><span class="stat-icon amber">CS</span><small>CS DEPARTMENT</small><strong id="csCount">0</strong><span class="stat-caption">Assigned documents</span></article></div>
+          <section class="documents-panel"><div class="section-heading"><div><h2>Academic documents</h2><p>Manage the PDFs used by the RAG knowledge base.</p></div><button class="secondary-btn" id="viewAllDocs">View all <span>↗</span></button></div><div class="table-wrap"><table><thead><tr><th>DOCUMENT</th><th>DEPARTMENT</th><th>ADDED</th><th>STATUS</th><th></th></tr></thead><tbody id="documentRows"><tr><td colspan="5" class="empty-table">No documents yet. Upload your first academic PDF.</td></tr></tbody></table></div></section>
+          <div class="admin-footnote"><span>◈</span> Only authorized administrators can upload, replace, or delete academic documents.</div>
+        </div>
+      </section>
+      <input id="pdfInput" type="file" accept="application/pdf,.pdf" multiple hidden />
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
