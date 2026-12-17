@@ -1,41 +1,260 @@
-# Academic Advisor (integrated)
+# Academic Advisor RAG 🎓
 
-Browser (frontend/) -> POST /api/chat (FastAPI, backend/app) -> backend/rag (hybrid Arabic/English search) -> Supabase pgvector -> LLM
+An AI-powered Academic Advisor that helps university students access academic information through natural language conversations using **Retrieval-Augmented Generation (RAG)**.
 
-## Run
-    cd backend
-    python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-    pip install -r requirements.txt
-    cp .env.example .env      # set DATABASE_URL and LLM_API_KEY
-    uvicorn app.main:app --port 8000
-    # second terminal
-    cd frontend && python -m http.server 5500             # open http://localhost:5500
+The system retrieves relevant information from university academic documents and generates context-aware answers using Large Language Models (LLMs), with document and page references.
 
-LLM key: create one in Google AI Studio and set LLM_API_KEY. For Groq or another OpenAI-compatible API set LLM_PROVIDER=openai, LLM_BASE_URL, LLM_MODEL, LLM_API_KEY.
+## 🚀 Overview
 
-## Database
-Uses the existing `documents` / `document_chunks`. The web app does not change the schema; see the note below.
-If the Student Guide is not indexed yet: `python -c "from rag import ingest_pdf; help(ingest_pdf)"`. Do not re-ingest unchanged files.
-The older /auth, /chat and /admin routes also need db/02_auth_chat.sql.
+Academic Advisor is designed to make academic information more accessible to university students.
 
-## API
-- GET /health
-- POST /api/chat {"question": "...", "department": "AI"|"CS"} -> {"answer", "sources":[{"document","page","snippet","score"}]}
-- Errors: 422 invalid, 429 limit reached, 502/503 LLM unavailable. Interactive docs: /docs
+Instead of manually searching through lengthy PDF documents, students can ask questions in Arabic or English and receive relevant answers based on the university's official academic documents.
 
-## Tests
-WARNING: run tests BEFORE creating backend/.env (or move it away). Both suites can write to whatever DATABASE_URL they find.
-    DATABASE_URL=postgresql://...local test db... python -m pytest tests
-    python -m pytest rag_tests      # downloads the embedding model
-Never point `tests` at production: they write data.
+## ✨ Key Features
 
-## Verify against your real services (from backend/, after filling .env)
-    python scripts/verify_live.py          # read-only: database, model match, retrieval
-    python scripts/verify_live.py --llm    # also 3 real LLM calls
-Model download: set FASTEMBED_CACHE_PATH=./model_cache in .env and run once while online.
-Afterwards `set HF_HUB_OFFLINE=1` (PowerShell: `$env:HF_HUB_OFFLINE=1`) uses the cached copy.
+- **AI-Powered Q&A:** Ask academic questions using natural language.
+- **Bilingual Support:** Supports Arabic and English queries.
+- **RAG Pipeline:** Retrieves relevant document chunks before generating answers.
+- **Source References:** Provides document and page references with answers.
+- **Semantic Search:** Uses vector embeddings to retrieve relevant content.
+- **Authentication:** Student registration and login, with admin authentication.
+- **Document Management:** Admins can upload, view, replace, and delete PDF documents.
+- **Department-Aware Retrieval:** Supports department-specific and shared academic documents.
+- **Session Context:** Maintains temporary conversation context during an active session.
+- **No Permanent Chat History:** Conversations are not stored as permanent chat history.
 
-## Sessions and limits
-POST /api/chat accepts "session_id" (returned by the previous answer). Context is the last exchange, held in memory
-for 30 minutes; run one server process. Limits: 8/min per session, 30/min per IP, 4 concurrent, 8 KB body.
-The web app no longer runs schema migrations; apply backend/migrations yourself if columns are missing.
+## 🏗️ System Architecture
+
+The project consists of three main layers:
+
+1. **Frontend:** User interface built with HTML, CSS, and JavaScript.
+2. **Backend:** FastAPI application responsible for authentication, document processing, retrieval, and LLM integration.
+3. **Data Layer:** Supabase PostgreSQL with pgvector for storing and retrieving document embeddings.
+
+### RAG Pipeline
+
+```text
+Academic PDF Documents
+         |
+         v
+   PDF Extraction
+         |
+         v
+     Text Cleaning
+         |
+         v
+   Text Chunking
+         |
+         v
+   Embedding Model
+         |
+         v
+ Supabase + pgvector
+```
+
+When a student asks a question:
+
+```text
+Student Question
+       |
+       v
+   Embedding
+       |
+       v
+ Semantic Retrieval
+       |
+       v
+ Top-K Relevant Chunks
+       |
+       v
+ Context + User Question
+       |
+       v
+       LLM
+       |
+       v
+ Answer + Source References
+```
+
+## 🛠️ Tech Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Python, FastAPI |
+| Database | PostgreSQL / Supabase |
+| Vector Search | pgvector |
+| Embeddings | FastEmbed |
+| Embedding Model | paraphrase-multilingual-MiniLM-L12-v2 |
+| LLM Integration | Gemini API |
+| Document Processing | PDF Extraction, OCR |
+| Testing | Pytest |
+| Containerization | Docker |
+
+## 📁 Project Structure
+
+```text
+academic-advisor-rag/
+│
+├── backend/
+│   ├── app/
+│   │   ├── rag/
+│   │   ├── routers/
+│   │   ├── main.py
+│   │   ├── models.py
+│   │   └── config.py
+│   │
+│   ├── rag/
+│   ├── rag_tests/
+│   ├── tests/
+│   ├── db/
+│   ├── migrations/
+│   ├── scripts/
+│   ├── docs/
+│   ├── requirements.txt
+│   ├── Dockerfile
+│   └── .env.example
+│
+├── frontend/
+│   ├── assets/
+│   ├── index.html
+│   ├── styles.css
+│   └── app.js
+│
+├── .gitignore
+└── README.md
+```
+
+## ⚙️ Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/khaledassem22/academic-advisor-rag.git
+cd academic-advisor-rag
+```
+
+### 2. Set Up the Backend
+
+```bash
+cd backend
+
+python -m venv .venv
+```
+
+Activate the virtual environment on Windows:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Configure Environment Variables
+
+Create your local environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure the required values in `backend/.env`:
+
+- `DATABASE_URL`: Supabase PostgreSQL connection string.
+- `LLM_API_KEY`: Your LLM provider API key.
+- `JWT_SECRET`: A secure random secret.
+- `LLM_MODEL`: The selected language model.
+- `CORS_ORIGINS`: Allowed frontend origins.
+
+**Important:** Never commit your `.env` file or expose API keys and database credentials.
+
+### 4. Database Setup
+
+Configure your Supabase PostgreSQL database and pgvector extension.
+
+Apply the SQL schema and migrations provided in:
+
+- `backend/db/`
+- `backend/migrations/`
+
+Make sure the database is configured before starting the application.
+
+### 5. Run the Backend
+
+From the `backend` directory:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Backend API:
+
+```text
+http://127.0.0.1:8000
+```
+
+Interactive API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### 6. Run the Frontend
+
+Open another terminal:
+
+```bash
+cd frontend
+python -m http.server 5500
+```
+
+Open the frontend:
+
+```text
+http://localhost:5500
+```
+
+Ensure the backend CORS configuration allows the frontend origin.
+
+## 🧪 Testing
+
+The project includes unit and integration tests for different RAG components.
+
+Run the tests from the backend directory:
+
+```bash
+python -m pytest
+```
+
+Some integration tests require a properly configured live Supabase database.
+
+## 🔐 Security
+
+- Environment variables are excluded from Git.
+- API keys and database credentials must remain private.
+- JWT authentication is used for protected application functionality.
+- Uploaded documents are managed through the backend.
+
+## 🎯 Project Scope
+
+This project focuses on academic information retrieval and question answering.
+
+It is not intended to replace official university registration systems, grade management systems, or other administrative platforms.
+
+## 👨‍💻 Author
+
+**Khaled Assem**
+
+Computers and Artificial Intelligence Student
+
+Interested in Artificial Intelligence, Large Language Models (LLMs), and Retrieval-Augmented Generation (RAG).
+
+GitHub: [@khaledassem22](https://github.com/khaledassem22)
+
+---
+
+⭐ If you find this project interesting, feel free to explore the repository.
