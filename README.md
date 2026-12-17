@@ -1,80 +1,72 @@
 # Academic Advisor RAG 🎓
 
-An AI-powered Academic Advisor that helps university students access academic information through natural language conversations using **Retrieval-Augmented Generation (RAG)**.
+An AI-powered academic assistant that helps university students find accurate academic information through natural language conversations.
 
-The system retrieves relevant information from university academic documents and generates context-aware answers using Large Language Models (LLMs), with document and page references.
+Built using **Retrieval-Augmented Generation (RAG)**, FastAPI, Supabase PostgreSQL, pgvector, and Large Language Models (LLMs).
 
-## 🚀 Overview
+Students can ask questions in Arabic or English and receive context-aware answers grounded in university academic documents, with relevant source references.
 
-Academic Advisor is designed to make academic information more accessible to university students.
+---
 
-Instead of manually searching through lengthy PDF documents, students can ask questions in Arabic or English and receive relevant answers based on the university's official academic documents.
+## 🚀 Key Features
 
-## ✨ Key Features
+- **RAG-based Question Answering:** Retrieves relevant academic information before generating answers.
+- **Arabic & English Support:** Supports academic questions in both languages.
+- **Hybrid Arabic/English Search:** Search pipeline designed for Arabic and English academic content.
+- **Semantic Retrieval:** Uses vector embeddings to find relevant document chunks.
+- **Source References:** Returns document names, page numbers, snippets, and similarity scores.
+- **Department Filtering:** Supports AI and CS departments.
+- **Session Context:** Maintains the last conversation exchange in memory for 30 minutes.
+- **Authentication:** Student and admin authentication functionality.
+- **Document Processing:** PDF extraction, text cleaning, chunking, and embedding generation.
 
-- **AI-Powered Q&A:** Ask academic questions using natural language.
-- **Bilingual Support:** Supports Arabic and English queries.
-- **RAG Pipeline:** Retrieves relevant document chunks before generating answers.
-- **Source References:** Provides document and page references with answers.
-- **Semantic Search:** Uses vector embeddings to retrieve relevant content.
-- **Authentication:** Student registration and login, with admin authentication.
-- **Document Management:** Admins can upload, view, replace, and delete PDF documents.
-- **Department-Aware Retrieval:** Supports department-specific and shared academic documents.
-- **Session Context:** Maintains temporary conversation context during an active session.
-- **No Permanent Chat History:** Conversations are not stored as permanent chat history.
+## 🏗️ Architecture
 
-## 🏗️ System Architecture
+### System Overview
 
-The project consists of three main layers:
+```mermaid
+flowchart TD
+    A["Student"] --> B["Frontend<br/>HTML, CSS, JavaScript"]
+    B --> C["FastAPI Backend"]
+    C --> D["POST /api/chat"]
+    D --> E["RAG Pipeline"]
+    E --> F["Query Processing"]
+    F --> G["Semantic Retrieval"]
+    G --> H["Supabase PostgreSQL<br/>pgvector"]
+    H --> I["Relevant Document Chunks"]
+    I --> J["Context Builder"]
+    J --> K["LLM"]
+    K --> L["Answer + Source References"]
+    L --> B
 
-1. **Frontend:** User interface built with HTML, CSS, and JavaScript.
-2. **Backend:** FastAPI application responsible for authentication, document processing, retrieval, and LLM integration.
-3. **Data Layer:** Supabase PostgreSQL with pgvector for storing and retrieving document embeddings.
-
-### RAG Pipeline
-
-```text
-Academic PDF Documents
-         |
-         v
-   PDF Extraction
-         |
-         v
-     Text Cleaning
-         |
-         v
-   Text Chunking
-         |
-         v
-   Embedding Model
-         |
-         v
- Supabase + pgvector
+    M["Academic PDF Documents"] --> N["PDF Extraction / OCR"]
+    N --> O["Text Cleaning & Chunking"]
+    O --> P["Embedding Model"]
+    P --> H
 ```
 
-When a student asks a question:
+### RAG Workflow
 
-```text
-Student Question
-       |
-       v
-   Embedding
-       |
-       v
- Semantic Retrieval
-       |
-       v
- Top-K Relevant Chunks
-       |
-       v
- Context + User Question
-       |
-       v
-       LLM
-       |
-       v
- Answer + Source References
-```
+**Document Ingestion:**
+
+1. Load academic PDF documents.
+2. Extract text and perform OCR when required.
+3. Clean and normalize extracted text.
+4. Split text into manageable chunks.
+5. Generate vector embeddings.
+6. Store document chunks and embeddings in Supabase.
+
+**Question Answering:**
+
+1. Student submits a question.
+2. FastAPI receives the request.
+3. The RAG pipeline processes the query.
+4. Relevant document chunks are retrieved from Supabase.
+5. Retrieved content is passed to the LLM as context.
+6. The LLM generates an answer grounded in the retrieved information.
+7. The response includes source references.
+
+---
 
 ## 🛠️ Tech Stack
 
@@ -82,14 +74,16 @@ Student Question
 |---|---|
 | Frontend | HTML, CSS, JavaScript |
 | Backend | Python, FastAPI |
-| Database | PostgreSQL / Supabase |
-| Vector Search | pgvector |
+| Database | PostgreSQL, Supabase |
+| Vector Database | pgvector |
 | Embeddings | FastEmbed |
 | Embedding Model | paraphrase-multilingual-MiniLM-L12-v2 |
-| LLM Integration | Gemini API |
-| Document Processing | PDF Extraction, OCR |
+| LLM | Gemini API |
+| PDF Processing | PDF Extraction, OCR |
 | Testing | Pytest |
 | Containerization | Docker |
+
+---
 
 ## 📁 Project Structure
 
@@ -101,8 +95,8 @@ academic-advisor-rag/
 │   │   ├── rag/
 │   │   ├── routers/
 │   │   ├── main.py
-│   │   ├── models.py
-│   │   └── config.py
+│   │   ├── config.py
+│   │   └── database.py
 │   │
 │   ├── rag/
 │   ├── rag_tests/
@@ -125,6 +119,8 @@ academic-advisor-rag/
 └── README.md
 ```
 
+---
+
 ## ⚙️ Getting Started
 
 ### 1. Clone the Repository
@@ -134,7 +130,7 @@ git clone https://github.com/khaledassem22/academic-advisor-rag.git
 cd academic-advisor-rag
 ```
 
-### 2. Set Up the Backend
+### 2. Backend Setup
 
 ```bash
 cd backend
@@ -142,10 +138,18 @@ cd backend
 python -m venv .venv
 ```
 
-Activate the virtual environment on Windows:
+Activate the virtual environment.
+
+**Windows PowerShell:**
 
 ```powershell
 .venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS:**
+
+```bash
+source .venv/bin/activate
 ```
 
 Install dependencies:
@@ -154,96 +158,239 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-### 3. Configure Environment Variables
+### 3. Environment Configuration
 
-Create your local environment file:
+Create your local `.env` file:
+
+**Windows:**
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Configure the required values in `backend/.env`:
+**Linux / macOS:**
 
-- `DATABASE_URL`: Supabase PostgreSQL connection string.
-- `LLM_API_KEY`: Your LLM provider API key.
-- `JWT_SECRET`: A secure random secret.
-- `LLM_MODEL`: The selected language model.
-- `CORS_ORIGINS`: Allowed frontend origins.
+```bash
+cp .env.example .env
+```
 
-**Important:** Never commit your `.env` file or expose API keys and database credentials.
+Configure the following variables:
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | Supabase PostgreSQL connection string |
+| `LLM_API_KEY` | API key for your selected LLM provider |
+| `LLM_PROVIDER` | LLM provider, such as Gemini or OpenAI-compatible |
+| `LLM_MODEL` | Selected language model |
+| `JWT_SECRET` | Secret used for authentication tokens |
+| `CORS_ORIGINS` | Allowed frontend origins |
+
+**Security:** Never commit your `.env` file or expose database credentials and API keys.
 
 ### 4. Database Setup
 
-Configure your Supabase PostgreSQL database and pgvector extension.
+The application uses existing Supabase tables:
 
-Apply the SQL schema and migrations provided in:
+- `documents`
+- `document_chunks`
 
-- `backend/db/`
-- `backend/migrations/`
+Make sure PostgreSQL and pgvector are configured.
 
-Make sure the database is configured before starting the application.
+Apply the required SQL schema and migrations from:
+
+```text
+backend/db/
+backend/migrations/
+```
+
+The web application does not automatically modify the database schema.
+
+If academic documents have not been indexed, ingest them using the project's RAG ingestion utilities.
+
+Avoid re-ingesting unchanged documents.
 
 ### 5. Run the Backend
 
 From the `backend` directory:
 
 ```bash
-uvicorn app.main:app --reload
+uvicorn app.main:app --port 8000
 ```
 
-Backend API:
+Backend:
 
-```text
-http://127.0.0.1:8000
-```
+`http://127.0.0.1:8000`
 
 Interactive API documentation:
 
-```text
-http://127.0.0.1:8000/docs
-```
+`http://127.0.0.1:8000/docs`
 
 ### 6. Run the Frontend
 
-Open another terminal:
+Open a second terminal:
 
 ```bash
 cd frontend
 python -m http.server 5500
 ```
 
-Open the frontend:
+Open:
 
-```text
-http://localhost:5500
+`http://localhost:5500`
+
+Make sure the frontend origin is included in `CORS_ORIGINS`.
+
+---
+
+## 🔌 API Reference
+
+### Health Check
+
+`GET /health`
+
+Checks the backend health status.
+
+### Chat Endpoint
+
+`POST /api/chat`
+
+Example request:
+
+```json
+{
+  "question": "What are the credit hours?",
+  "department": "AI"
+}
 ```
 
-Ensure the backend CORS configuration allows the frontend origin.
+Example response structure:
 
-## 🧪 Testing
+```json
+{
+  "answer": "Generated academic answer...",
+  "sources": [
+    {
+      "document": "Student Guide.pdf",
+      "page": 12,
+      "snippet": "Relevant document content...",
+      "score": 0.85
+    }
+  ]
+}
+```
 
-The project includes unit and integration tests for different RAG components.
+The endpoint supports department selection:
 
-Run the tests from the backend directory:
+- `AI`
+- `CS`
+
+The actual response content depends on the indexed documents and retrieval results.
+
+---
+
+## 🧠 LLM Configuration
+
+The project supports configurable LLM providers.
+
+**Gemini:**
+
+Configure:
+
+```env
+LLM_PROVIDER=gemini
+LLM_API_KEY=your_api_key
+LLM_MODEL=your_model_name
+```
+
+Get an API key from [Google AI Studio](https://aistudio.google.com/).
+
+**Groq / OpenAI-Compatible APIs:**
+
+Configure:
+
+```env
+LLM_PROVIDER=openai
+LLM_BASE_URL=https://api.groq.com/openai/v1
+LLM_MODEL=your_model_name
+LLM_API_KEY=your_api_key
+```
+
+Use the appropriate model name and API endpoint for your provider.
+
+---
+
+## 💬 Sessions and Request Limits
+
+The chat endpoint supports session-based context.
+
+- Context is maintained in memory.
+- The last exchange is retained for up to 30 minutes.
+- Session context is not permanent.
+- The application is designed to run as a single server process for in-memory session handling.
+
+Configured limits:
+
+| Limit | Value |
+|---|---:|
+| Requests per session | 8/minute |
+| Requests per IP | 30/minute |
+| Concurrent requests | 4 |
+| Maximum request body | 8 KB |
+
+---
+
+## 🧪 Testing & Verification
+
+Run tests from the backend directory.
+
+**Important:** The test suites may write to the database configured in `DATABASE_URL`. Never point tests at your production database.
+
+Run the tests:
 
 ```bash
-python -m pytest
+python -m pytest tests
+python -m pytest rag_tests
 ```
 
-Some integration tests require a properly configured live Supabase database.
+Some tests may download the embedding model.
 
-## 🔐 Security
+### Verify Real Services
 
-- Environment variables are excluded from Git.
+After configuring `.env`:
+
+```bash
+python scripts/verify_live.py
+```
+
+This checks database connectivity, model compatibility, and retrieval.
+
+To include real LLM calls:
+
+```bash
+python scripts/verify_live.py --llm
+```
+
+The second command makes actual API calls.
+
+---
+
+## 🔐 Security & Data Management
+
+- Environment files are excluded from Git.
 - API keys and database credentials must remain private.
-- JWT authentication is used for protected application functionality.
-- Uploaded documents are managed through the backend.
+- Local databases, PDFs, and uploaded files are excluded from the repository.
+- Database migrations must be applied explicitly.
+- Integration tests should use a dedicated test database, never production.
+
+---
 
 ## 🎯 Project Scope
 
-This project focuses on academic information retrieval and question answering.
+Academic Advisor focuses on retrieving and explaining academic information from university documents.
 
-It is not intended to replace official university registration systems, grade management systems, or other administrative platforms.
+It does not replace official university registration, grading, or administrative systems.
+
+---
 
 ## 👨‍💻 Author
 
