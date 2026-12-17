@@ -411,7 +411,7 @@ GitHub: [@khaledassem22](https://github.com/khaledassem22)
 ## 📸 Screenshots
 
 ### Chat Interface
-![Chat Interface](screenshots/chat-interface.png)
+![Chat Interface](screenshots/chat-interface.PNG)
 
 ### RAG Response with PDF Sources
-![RAG Response](screenshots/rag-response.png)
+![RAG Response](screenshots/rag-response.PNG)
