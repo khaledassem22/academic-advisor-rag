@@ -405,3 +405,13 @@ GitHub: [@khaledassem22](https://github.com/khaledassem22)
 ---
 
 ⭐ If you find this project interesting, feel free to explore the repository.
+
+
+
+## 📸 Screenshots
+
+### Chat Interface
+![Chat Interface](screenshots/chat-interface.png)
+
+### RAG Response with PDF Sources
+![RAG Response](screenshots/rag-response.png)
